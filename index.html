@@ -1,0 +1,268 @@
+<iframe 
+  style="width: 1200px; height: 6000px; border: none; display: block; margin: 0 auto;"
+  srcdoc="<!DOCTYPE html>
+    <html lang=&quot;pt-BR&quot;>
+    <head>
+    <meta charset=&quot;UTF-8&quot;>
+    <title>CD Interativo - Shades of Gray</title>
+    <style>
+      /* === RESET & BASE === */
+      body, html { margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; scroll-behavior: smooth; }
+      body {
+        background-image: url('https://i.imgur.com/yRejStj.jpeg');
+        background-size: 100% auto;
+        background-repeat: no-repeat;
+        background-position: top center;
+      }
+
+      /* === HEADER VIDEO === */
+      .header-video {
+        position: absolute; top: 0; left: 0; width: 100%; height: auto;
+        object-fit: cover; z-index: 1; opacity: 0.9; background-color: transparent !important;
+      }
+
+      /* === TIPOGRAFIA GERAL === */
+      .text-center { text-align: center; white-space: nowrap; position: absolute; left: 50%; transform: translateX(-50%); z-index: 10; font-weight: bold; }
+      .text-black { color: black; }
+      .text-white { color: white; }
+
+      /* === SEÇÕES DE TEXTO === */
+      .main-title { top: 650px; font-size: 70px; }
+      .copyright-label { top: 730px; font-size: 14px; }
+      .intro-text {
+        position: absolute; top: 800px; left: 29%; transform: translateX(-50%);
+        width: 80%; max-width: 550px; text-align: left; color: black;
+        font-size: 17px; font-weight: bold; line-height: 1.5; z-index: 10; opacity: 0;
+      }
+      .spotify-label { top: 1820px; left: 855px; width: 350px; font-size: 45px; color: white; }
+      .lyrics-label { top: 2100px; left: 570px; font-size: 55px; color: white; }
+      .shop-label { top: 3300px; font-size: 70px; color: black; }
+      .thanks-label { top: 3865px; font-size: 70px; color: black; }
+
+      /* === ÁLBUM INTERATIVO === */
+      .album {
+        position: absolute; top: 1000px; left: 900px; transform: translate(-50%, -50%);
+        width: 350px; height: 350px; cursor: pointer; perspective: 1000px; z-index: 5;
+        transition: z-index 0s linear 0.5s;
+      }
+      .album.aberto { z-index: 20; transition: z-index 0s linear 0s; }
+      .base { position: absolute; width: 100%; height: 100%; background-color: #f0f0f0; z-index: 1; box-shadow: 0 10px 40px rgba(0,0,0,0.5); border-radius: 12px; }
+      .capa {
+        position: absolute; width: 100%; height: 100%; z-index: 3; border-radius: 12px 0 0 12px;
+        background-image: url('https://i.imgur.com/ufbiWOr.jpeg'); background-size: cover; background-position: center;
+        transform-origin: left; transition: transform 1s ease;
+      }
+      .cd {
+        position: absolute; width: 230px; height: 230px; top: 60px; left: 60px; z-index: 2; border-radius: 50%;
+        background-image: url('https://i.imgur.com/mG6B0nW.jpeg'); background-size: cover; background-position: center;
+        transition: all 1s ease; filter: drop-shadow(0 0 10px rgba(0,0,0,0.3));
+      }
+      .album.aberto .capa { transform: rotateY(-140deg); }
+      .album.aberto .cd { transform: translateX(120px); animation: girar 8s linear infinite; }
+      .album:not(.aberto):hover .capa { transform: scale(1.02); filter: brightness(1.1); }
+      @keyframes girar { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+      /* === IFRAME SPOTIFY === */
+      .spotify-container {
+        position: absolute; top: 1880px; left: 860px; transform: translateX(-50%);
+        width: 350px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); border-radius: 12px; z-index: 10;
+      }
+
+      /* === LYRICS CONTAINER === */
+      .lyrics-container {
+        position: absolute; top: 2200px; left: 50%; transform: translateX(-50%);
+        width: 1100px; display: flex; justify-content: space-between; z-index: 10;
+      }
+      .lyrics-column { width: 45%; color: white; font-size: 14px; white-space: pre-wrap; line-height: 1.6; }
+
+      /* === MERCHANDISE (BASE) === */
+      .merch-item-base {
+        position: absolute; height: auto; z-index: 11; opacity: 0;
+        transform: translateX(-50%) translateY(50px);
+        transition: opacity 1.2s ease-out, transform 1.2s ease-out, filter 0.3s ease-in-out, scale 0.3s ease-out;
+        scale: 1;
+      }
+      .merch-item-base.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .merch-item-base.is-visible:hover { scale: 1.05; filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.6)); cursor: pointer; }
+      .merch-text-base {
+        position: absolute; transform: translateX(-50%) translateY(30px); text-align: center;
+        color: black; font-size: 18px; font-weight: bold; z-index: 10; line-height: 1.4; opacity: 0;
+        transition: opacity 1.2s ease-out 0.3s, transform 1.2s ease-out 0.3s;
+      }
+      .merch-text-base.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      /* === MERCH (POSIÇÕES MANUAIS) === */
+      .prod-cd-img { top: 3400px; left: 360px; width: 550px; }
+      .prod-cd-text { top: 3730px; left: 350px; }
+      .prod-sweatshirt-img { top: 3400px; left: 850px; width: 320px; }
+      .prod-sweatshirt-text { top: 3730px; left: 840px; }
+
+      /* === AGRADECIMENTOS BOX === */
+      .thanks-box {
+        position: absolute; top: 3950px; left: 50%; transform: translateX(-50%);
+        width: 1100px; color: black; font-size: 18px; text-align: justify; line-height: 1.5; z-index: 10;
+      }
+      .spacer { height: 5850px; }
+    </style>
+    </head>
+    <body>
+
+    <video class=&quot;header-video&quot; autoplay muted loop playsinline><source src=&quot;https://files.catbox.moe/0yt5ta.webm&quot; type=&quot;video/webm&quot;></video>
+
+    <div class=&quot;main-title text-center text-black&quot;>shades of <span style=&quot;color: gray;&quot;>gray</span></div>
+    <div class=&quot;copyright-label text-center text-black&quot;>reunification media 2025. all rights reserved.</div>
+
+    <div class=&quot;intro-text&quot;>
+      O verdadeiro núcleo da faixa reside em um jogo de palavras deliberado.<br>
+      A pronúncia de &quot;gray&quot; (cinza) se confunde intencionalmente com uma outra palavra;<br>
+      uma palavra que define um tipo de amor e identidade.<br><br>
+      É uma música sobre a busca por &quot;cor&quot;, enquanto se esconde a fonte dessa indefinição<br>
+      à vista de todos, no meio da pista de dança.
+    </div>
+
+    <div class=&quot;album&quot; onclick=&quot;this.classList.toggle('aberto')&quot;>
+      <div class=&quot;base&quot;></div><div class=&quot;cd&quot;></div><div class=&quot;capa&quot;></div>
+    </div>
+
+    <div class=&quot;spotify-label text-center&quot;>ouça a faixa</div>
+    <div class=&quot;spotify-container&quot;>
+      <iframe style=&quot;border-radius:12px; display: block;&quot; src=&quot;https://open.spotify.com/embed/playlist/1eT1uJXijRZbVrX4IBeQA9?utm_source=generator&quot; width=&quot;100%&quot; height=&quot;152&quot; frameBorder=&quot;0&quot; allowfullscreen=&quot;&quot; allow=&quot;autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture&quot; loading=&quot;lazy&quot;></iframe>
+    </div>
+
+    <div class=&quot;lyrics-label text-center&quot;>letra oficial</div>
+    <div class=&quot;shop-label text-center&quot;>shop</div>
+
+    <img src=&quot;https://i.ibb.co/RkXndzbs/cd-single.png&quot; class=&quot;merch-item-base prod-cd-img fade-in&quot;>
+    <div class=&quot;merch-text-base prod-cd-text fade-in&quot;>shades of gray cd single<br>US$ 10.00</div>
+
+    <img src=&quot;https://i.imgur.com/H8Vj0wA.png&quot; class=&quot;merch-item-base prod-sweatshirt-img fade-in&quot;>
+    <div class=&quot;merch-text-base prod-sweatshirt-text fade-in&quot;>metropolis artwork sweatshirt<br>US$ 55.00</div>
+
+    <div class=&quot;lyrics-container&quot;>
+      <div class=&quot;lyrics-column original&quot;>
+(Verse 1)
+you move in technicolor, vivid and bright
+paint the city with your laughter and your light
+i just watch you from the sidewalk, from the shadows where i stand
+holding on to nothing with the ghost of a hand
+
+(Pre-Chorus)
+and i wonder what it's like to be so bold
+a story of your own, waiting to be told...
+
+(Chorus)
+maybe i'm just living in shades of gray
+shades of gray, shades of gray
+and maybe i'll be stuck here in shades of gray
+shades of gray, shades of gray
+waiting for a sunbeam to wash the gray away...
+
+(Verse 2)
+my world is black and white, a grainy tv screen
+playing reruns of the moon, a silent, lonely scene
+while you're a nebula of purple, gold, and red
+i'm just the empty space that's stuck inside my head
+
+(Pre-Chorus)
+and i wonder what it's like to feel so gold...
+a story of a own, brave and to be told...
+
+(Chorus)
+maybe i'm just living in shades of gray
+shades of gray, shades of gray
+and maybe i'll be stuck here in shades of gray
+shades of gray, shades of gray
+waiting for a sunbeam to wash the gray away...
+
+(Bridge)
+i'm so tired of the monochrome, tired of the haze
+wanna find a color that can set my world ablaze
+just a single spark to start a fire in the dark
+more than just a question mark...
+
+(Outro)
+wash the gray away...
+away...
+away...
+      </div>
+      <div class=&quot;lyrics-column translation&quot;>
+(verso 1)
+você se move em technicolor, vívida e brilhante
+pinta a cidade com a sua risada e a sua luz
+eu só te observo da calçada, das sombras onde eu estou
+segurando em nada com a assombração de uma mão
+
+(pré-refrão)
+e eu me pergunto como é ser tão ousada
+uma história só sua, esperando para ser contada...
+
+(refrão)
+talvez eu só esteja vivendo em tons de cinza
+tons de cinza, tons de cinza
+e talvez eu vá ficar preso aqui em tons de cinza
+tons de cinza, tons de cinza
+esperando um raio de sol para lavar o cinza...
+
+(verso 2)
+meu mundo é preto e branco, uma tela de tv granulada
+passando reprises da lua, uma cena silenciosa e solitária
+enquanto você é uma nebulosa de roxo, dourado e vermelho
+eu sou só o espaço vazio que está preso na minha cabeça
+
+(pré-refrão)
+e eu me pergunto como é se sentir tão dourada...
+uma história só sua, corajosa e para ser contada...
+
+(refrão)
+talvez eu só esteja vivendo em tons de cinza
+tons de cinza, tons de cinza
+e talvez eu vá ficar preso aqui em tons de cinza
+tons de cinza, tons de cinza
+esperando um raio de sol para lavar o cinza...
+
+(ponte)
+estou tão cansado do monocromático, cansado da névoa
+quero encontrar uma cor que possa incendiar o meu mundo
+só uma faísca para começar um fogo no escuro
+mais do que só um ponto de interrogação...
+
+(final)
+lavar o cinza...
+embora...
+embora...
+      </div>
+    </div>
+
+    <div class=&quot;thanks-label text-center&quot;>agradecimentos</div>
+    <div class=&quot;thanks-box&quot;>
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+    </div>
+
+    <div class=&quot;spacer&quot;></div>
+    
+    <script>
+      function typeWriter(el, html) {
+        el.style.opacity = 1; el.innerHTML = ''; var i = 0;
+        function type() {
+          if (i >= html.length) return;
+          var char = html.charAt(i);
+          if (char === '<') { var tagEnd = html.indexOf('>', i); if (tagEnd !== -1) { el.innerHTML += html.substring(i, tagEnd + 1); i = tagEnd + 1; type(); return; } }
+          el.innerHTML += char; i++; setTimeout(type, 45);
+        } type();
+      }
+      var obs = new IntersectionObserver(function(entries, o) {
+        entries.forEach(function(e) {
+          if (e.isIntersecting) {
+            if (e.target.classList.contains('intro-text')) { typeWriter(e.target, e.target.getAttribute('data-org')); o.unobserve(e.target); }
+            else if (e.target.classList.contains('fade-in')) { e.target.classList.add('is-visible'); o.unobserve(e.target); }
+          }
+        });
+      }, { threshold: 0.3 });
+      var intro = document.querySelector('.intro-text');
+      if (intro) { intro.setAttribute('data-org', intro.innerHTML.trim()); intro.innerHTML = ''; obs.observe(intro); }
+      document.querySelectorAll('.fade-in').forEach(function(el) { obs.observe(el); });
+    </script>
+    </body>
+    </html>"
+>
+</iframe>
